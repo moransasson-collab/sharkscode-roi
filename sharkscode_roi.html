@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SharksCode × HiBob — ROI Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-mid: #5DCAA5;
+    --green-dark: #085041;
+    --green-text: #0F6E56;
+    --sharks-blue: #0057FF;
+    --sharks-blue-light: #e8f0ff;
+    --gray-bg: #f7f7f5;
+    --gray-card: #ffffff;
+    --gray-border: rgba(0,0,0,0.10);
+    --gray-text: #555;
+    --gray-label: #888;
+    --red-light: #FAECE7;
+    --red-text: #993C1D;
+    --text: #1a1a1a;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--gray-bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: #fff;
+    border-bottom: 0.5px solid var(--gray-border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-sharks {
+    background: var(--sharks-blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    letter-spacing: 0.02em;
+  }
+  .logo-sep { color: #ccc; font-size: 20px; font-weight: 200; }
+  .logo-hibob { font-size: 15px; font-weight: 600; color: var(--green); }
+  .header-badge {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .header-right { font-size: 12px; color: var(--gray-label); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0057FF08 0%, #1D9E7508 100%);
+    border-bottom: 0.5px solid var(--gray-border);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+  .hero h1 { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: var(--gray-text); max-width: 560px; margin: 0 auto 1.5rem; line-height: 1.6; }
+  .hero-stats { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+  .hero-stat { text-align: center; }
+  .hero-stat-val { font-size: 22px; font-weight: 600; color: var(--sharks-blue); }
+  .hero-stat-label { font-size: 11px; color: var(--gray-label); margin-top: 2px; }
+
+  /* MAIN */
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--gray-label); text-transform: uppercase; margin-bottom: 12px; margin-top: 2rem;
+  }
+
+  /* PAIN CARDS */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .pain-card {
+    background: #fff;
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pain-card:hover { border-color: var(--green-mid); transform: translateY(-1px); }
+  .pain-card.active {
+    border: 2px solid var(--green);
+    background: var(--green-light);
+  }
+  .pain-card.active .pain-title { color: var(--green-dark); }
+  .pain-icon { font-size: 18px; margin-bottom: 6px; }
+  .pain-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .pain-sub { font-size: 11px; color: var(--gray-label); line-height: 1.4; }
+  .pain-card .pain-badge {
+    display: inline-block; margin-top: 6px;
+    font-size: 10px; padding: 2px 7px;
+    background: var(--red-light); color: var(--red-text);
+    border-radius: 4px; font-weight: 500;
+  }
+  .pain-card.active .pain-badge { background: #0057FF18; color: var(--sharks-blue); }
+
+  /* DETAIL BOX */
+  .detail-box {
+    background: #fff;
+    border: 1px solid var(--gray-border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .detail-box.hidden { display: none; }
+  .detail-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+  /* TABS */
+  .tab-row { display: flex; gap: 6px; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .tab-btn {
+    font-size: 12px; padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--gray-border); background: transparent;
+    color: var(--gray-text); cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--green-mid); color: var(--green); }
+  .tab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* INPUTS */
+  .inputs-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .input-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+  .input-label { font-size: 11px; color: var(--gray-label); font-weight: 500; }
+  .input-group input {
+    border: 1px solid var(--gray-border); border-radius: var(--radius-sm);
+    padding: 8px 10px; font-size: 14px; color: var(--text);
+    background: var(--gray-bg); outline: none; transition: border 0.15s;
+  }
+  .input-group input:focus { border-color: var(--green-mid); background: #fff; }
+  .input-prefilled {
+    border: 1px solid var(--green-mid) !important;
+    background: var(--green-light) !important;
+    color: var(--green-dark) !important;
+    font-weight: 600;
+  }
+
+  /* CONTEXT BOX */
+  .context-box {
+    background: var(--sharks-blue-light);
+    border: 1px solid #0057FF30;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px; margin-bottom: 14px;
+    font-size: 12px; color: var(--sharks-blue); line-height: 1.6;
+  }
+  .context-label { font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+
+  /* BENCHMARK BOX */
+  .bench-box {
+    background: var(--green-light);
+    border: 1px solid var(--green-mid);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px; margin-bottom: 14px;
+  }
+  .bench-label { font-size: 10px; font-weight: 600; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .bench-text { font-size: 13px; color: var(--green-text); line-height: 1.6; }
+
+  /* RESULTS */
+  .results-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  .result-card { background: var(--gray-bg); border-radius: var(--radius-sm); padding: 12px; }
+  .result-label { font-size: 10px; color: var(--gray-label); margin-bottom: 4px; font-weight: 500; }
+  .result-val { font-size: 22px; font-weight: 600; color: var(--text); }
+  .result-unit { font-size: 10px; color: var(--gray-label); }
+  .result-card.highlight { background: var(--green-light); }
+  .result-card.highlight .result-val { color: var(--green-dark); }
+
+  /* STAT ROW */
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-block { background: var(--gray-bg); border-radius: var(--radius-sm); padding: 14px; }
+  .stat-block.pos { background: var(--green-light); }
+  .stat-block-label { font-size: 10px; font-weight: 600; color: var(--gray-label); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat-block.pos .stat-block-label { color: var(--green-dark); }
+  .stat-block-val { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .stat-block.pos .stat-block-val { color: var(--green-dark); }
+  .stat-block-sub { font-size: 11px; color: var(--gray-label); line-height: 1.5; }
+  .stat-block.pos .stat-block-sub { color: var(--green-text); }
+  .divider { border: none; border-top: 1px solid var(--gray-border); margin: 14px 0; }
+
+  /* QUOTE */
+  .quote-box {
+    border: 1px solid var(--gray-border); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin-top: 10px; background: #fff;
+  }
+  .quote-text { font-size: 12px; color: var(--gray-text); font-style: italic; line-height: 1.7; }
+  .quote-source { font-size: 10px; color: var(--gray-label); margin-top: 4px; font-style: normal; }
+
+  /* DIFFERENTIATORS */
+  .diff-item { border-left: 3px solid var(--green); padding: 10px 14px; margin-bottom: 8px; background: var(--gray-bg); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .diff-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .diff-text { font-size: 12px; color: var(--gray-text); line-height: 1.5; }
+  .vs-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .vs-tag { background: var(--red-light); color: var(--red-text); font-size: 10px; padding: 2px 8px; border-radius: 4px; }
+
+  /* TALK TRACK */
+  .script-box {
+    background: var(--gray-bg); border: 1px solid var(--gray-border);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px;
+    font-size: 13px; color: var(--gray-text); line-height: 1.7;
+  }
+  .script-label { font-size: 10px; font-weight: 600; color: var(--gray-label); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+
+  /* SUMMARY */
+  .summary-card {
+    background: linear-gradient(135deg, #0057FF08, #1D9E7508);
+    border: 1px solid var(--green-mid);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-top: 2rem;
+  }
+  .summary-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .summary-item { background: #fff; border-radius: var(--radius-sm); padding: 12px; text-align: center; border: 1px solid var(--gray-border); }
+  .summary-item-val { font-size: 20px; font-weight: 700; color: var(--green); margin-bottom: 3px; }
+  .summary-item-label { font-size: 10px; color: var(--gray-label); line-height: 1.4; }
+  .summary-footer { margin-top: 14px; font-size: 12px; color: var(--gray-label); line-height: 1.6; text-align: center; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 2rem;
+    font-size: 11px; color: var(--gray-label);
+    border-top: 1px solid var(--gray-border); background: #fff; margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 1.5rem 1rem; }
+    .main { padding: 1rem 1rem 3rem; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    .stat-row { grid-template-columns: 1fr; }
+    .header { padding: 0 1rem; }
+    .hero-stats { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <img src="data:image/png;base64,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" alt="SharksCode" style="height:36px;border-radius:6px;">
+    <div class="logo-sep">×</div>
+    <div class="logo-hibob">HiBob</div>
+    <div class="header-badge">ROI Calculator · Confidential</div>
+  </div>
+  <div class="header-right">April 2026</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Your HiBob ROI — built on your numbers</h1>
+  <p>Based on SharksCode's current setup and Valoir's independent ROI study of HiBob customers. Adjust any number to see how it changes the return.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">~900</div><div class="hero-stat-label">Employees today</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">2,000+</div><div class="hero-stat-label">Target in 2 years</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">3 mo</div><div class="hero-stat-label">Migration target</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">Kyiv + Prague</div><div class="hero-stat-label">Entities</div></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- PAIN CARDS -->
+<div class="section-label">Select a pain point to explore the ROI</div>
+<div class="pain-grid">
+  <div class="pain-card active" onclick="selectPain('analytics')" id="card-analytics">
+    <div class="pain-icon">📊</div>
+    <div class="pain-title">Analytics & reporting</div>
+    <div class="pain-sub">Manual exports to Power BI</div>
+    <span class="pain-badge">#1 pain</span>
+  </div>
+  <div class="pain-card" onclick="selectPain('onboarding')" id="card-onboarding">
+    <div class="pain-icon">🚀</div>
+    <div class="pain-title">Onboarding & offboarding</div>
+    <div class="pain-sub">Up to 50 hires/month</div>
+    <span class="pain-badge">High volume</span>
+  </div>
+  <div class="pain-card" onclick="selectPain('perf')" id="card-perf">
+    <div class="pain-icon">🎯</div>
+    <div class="pain-title">Performance & salary reviews</div>
+    <div class="pain-sub">No module in PeopleForce</div>
+    <span class="pain-badge">Missing today</span>
+  </div>
+  <div class="pain-card" onclick="selectPain('payroll')" id="card-payroll">
+    <div class="pain-icon">💳</div>
+    <div class="pain-title">Payroll reconciliation</div>
+    <div class="pain-sub">UA + CZ in Excel today</div>
+    <span class="pain-badge">Risk area</span>
+  </div>
+  <div class="pain-card" onclick="selectPain('tech')" id="card-tech">
+    <div class="pain-icon">💻</div>
+    <div class="pain-title">Tech & system costs</div>
+    <div class="pain-sub">PeopleForce replacement</div>
+    <span class="pain-badge">Switching now</span>
+  </div>
+  <div class="pain-card" onclick="selectPain('scale')" id="card-scale">
+    <div class="pain-icon">📈</div>
+    <div class="pain-title">Scaling to 2,000+</div>
+    <div class="pain-sub">New entities & markets</div>
+    <span class="pain-badge">2-year target</span>
+  </div>
+</div>
+
+<!-- ── ANALYTICS ── -->
+<div class="detail-box" id="detail-analytics">
+  <div class="detail-title">Analytics & reporting — your biggest pain, solved</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('analytics','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('analytics','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('analytics','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('analytics','diff')">Why HiBob</button>
+  </div>
+  <div id="analytics-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>Today: all analytics manually exported to Power BI. No real-time HR data. Decisions lag behind reality. This is the #1 pain cited in your discovery call.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">HR team size</span><input type="number" id="an-team" value="8" class="input-prefilled" oninput="calcAN()"></div>
+      <div class="input-group"><span class="input-label">Hours/week on manual exports & reports</span><input type="number" id="an-hours" value="10" oninput="calcAN()"></div>
+      <div class="input-group"><span class="input-label">Avg HR salary ($/yr)</span><input type="number" id="an-salary" value="40000" oninput="calcAN()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="an-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Hours saved per year</div><div class="result-val" id="an-h">–</div><div class="result-unit">hours/year</div></div>
+      <div class="result-card highlight"><div class="result-label">Dollar value</div><div class="result-val" id="an-m">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card"><div class="result-label">Real-time data availability</div><div class="result-val">0 → 100%</div><div class="result-unit">no lag, no exports</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"Before [Bob], answering managers' questions was 1/5 of HR's job. That's been cut by more than half. Now we have a single source of truth."</div><div class="quote-source">— HiBob customer, similar profile</div></div>
+  </div>
+  <div id="analytics-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — manual reporting cost</div><div class="stat-block-val">30–40%</div><div class="stat-block-sub">of HR team time goes to managing, exporting, and reconciling data across disconnected systems</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — decision lag</div><div class="stat-block-val">Days</div><div class="stat-block-sub">between a change happening in the org and management seeing it reflected in reports — manual exports create a permanent blind spot</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — HR productivity gain</div><div class="stat-block-val">1.25–12.5%</div><div class="stat-block-sub">of total HR hours recovered, per Valoir's independent ROI study. For an 8-person team: up to 2,000 hours/year reclaimed</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — real-time people analytics</div><div class="stat-block-val">Native</div><div class="stat-block-sub">dashboards inside HiBob — no exports, no Power BI lag, no reconciliation. Data-led decisions always available</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"There's been a significant increase in our accuracy in payroll reporting, and it's faster. We used to use multiple spreadsheets and now we can pull reports right out of HiBob."</div><div class="quote-source">— HiBob customer</div></div>
+  </div>
+  <div id="analytics-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>PeopleForce reporting is too weak — your team is forced to manually export data to Power BI. There's no real-time HR visibility. When C-level asks a people question, the answer is always a few days behind.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>When your CEO or VP asks about headcount, attrition, or compensation today — how long does it take to get them an accurate answer?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>Based on our ROI research, an HR team of your size typically spends 8–12 hours per week on manual data management and exports. That's <strong id="an-script-h">–</strong> hours and <strong id="an-script-m">–</strong>/year that isn't driving strategic decisions — it's just keeping the lights on.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>With Bob's People Analytics module, your dashboards are live inside the platform — no exports, no lag. The moment something changes in the org, leadership sees it. Your HR team gets that time back to focus on what actually matters.</div>
+  </div>
+  <div id="analytics-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">Native real-time dashboards — no export needed</div><div class="diff-text">People Analytics is built into Bob. Headcount, attrition, compensation, performance — all live, all filterable, shareable with leadership in one click.</div><div class="vs-row"><span class="vs-tag">PeopleForce: manual export required</span><span class="vs-tag">Power BI: days of lag</span></div></div>
+    <div class="diff-item"><div class="diff-title">Custom reports anyone can build</div><div class="diff-text">HR can create and share reports without IT or a BI team. Drag-and-drop report builder, API for Power BI if still needed.</div></div>
+    <div class="diff-item"><div class="diff-title">Single source of truth across UA + CZ entities</div><div class="diff-text">All entities in one view — no reconciling between two PeopleForce instances or Excel sheets. Multi-entity reporting natively built in.</div></div>
+  </div>
+</div>
+
+<!-- ── ONBOARDING ── -->
+<div class="detail-box hidden" id="detail-onboarding">
+  <div class="detail-title">Onboarding & offboarding — 50 hires/month, automated</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('onboarding','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('onboarding','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('onboarding','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('onboarding','diff')">Why HiBob</button>
+  </div>
+  <div id="onboarding-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>Up to 50 new hires per month. Matrix structure with 7 levels of hierarchy. Onboarding involves HR, IT, accounting, security, and team leads — all coordinated manually today in PeopleForce.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">New hires per month</span><input type="number" id="ob-hires" value="50" class="input-prefilled" oninput="calcOB()"></div>
+      <div class="input-group"><span class="input-label">Current HR hours per hire</span><input type="number" id="ob-hrs" value="5" oninput="calcOB()"></div>
+      <div class="input-group"><span class="input-label">HR hourly cost ($)</span><input type="number" id="ob-rate" value="20" oninput="calcOB()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="ob-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Hours saved per year</div><div class="result-val" id="ob-sh">–</div><div class="result-unit">hours/year</div></div>
+      <div class="result-card highlight"><div class="result-label">Dollar value</div><div class="result-val" id="ob-sm">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card"><div class="result-label">Saved per new hire</div><div class="result-val" id="ob-sp">–</div><div class="result-unit">hours/hire</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"When we onboard, we have 20 automated tasks that are generated at different times based on the start date, and about 40 employees onboarded every week. Before HR had to do it all by hand."</div><div class="quote-source">— HiBob customer, similar scale</div></div>
+  </div>
+  <div id="onboarding-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — manual onboarding time per hire</div><div class="stat-block-val">4–8 hrs</div><div class="stat-block-sub">of HR time per new hire for profile creation, task coordination, document chasing, and multi-department communication — all done manually</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — stakeholder coordination</div><div class="stat-block-val">Manual</div><div class="stat-block-sub">HR, IT, accounting, security, and team leads all notified and tracked manually. At 50 hires/month, this is a full-time job in itself</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — time saved per hire</div><div class="stat-block-val">2–4 hrs</div><div class="stat-block-sub">saved per hire per Valoir's ROI study. At 50/month that's 1,200–2,400 hours recovered per year for SharksCode</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — automated task triggers</div><div class="stat-block-val">100%</div><div class="stat-block-sub">of onboarding tasks triggered automatically by start date, role, and entity (UA or CZ) — including Slack notifications and Google Workspace provisioning</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"Creating new employee profiles takes 2 minutes because HiBob creates it from the contract. With UltiPro, you have to do it manually and it takes 10–15 minutes."</div><div class="quote-source">— HiBob customer</div></div>
+  </div>
+  <div id="onboarding-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>50 new hires per month. Multi-department onboarding involving HR, IT, accounting, and security. Matrix structure means each hire can have multiple managers to notify. Today this is all coordinated manually.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>When a new hire joins, how many people need to be notified and take action before day one? And how do you track that everything actually happened?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>At 50 hires/month, companies your size typically spend <strong id="ob-script-h">–</strong> hours per year on onboarding admin — worth <strong id="ob-script-m">–</strong>. That's before accounting for the errors and missed steps that happen when it's all tracked manually.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>With Bob, every stakeholder gets an automated task the moment a hire is created. IT provisions access, security gets their checklist, the team lead gets a welcome reminder — all triggered automatically. HR only steps in for exceptions.</div>
+  </div>
+  <div id="onboarding-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">Role-based automated workflows for every stakeholder</div><div class="diff-text">IT, HR, accounting, security — each gets their tasks automatically on the right date. Supports SharksCode's 7-level matrix structure natively.</div><div class="vs-row"><span class="vs-tag">PeopleForce: manual coordination</span></div></div>
+    <div class="diff-item"><div class="diff-title">Separate onboarding flows for UA and CZ entities</div><div class="diff-text">Bob routes each hire to the correct entity-specific workflow automatically — different contracts, different IT systems, different legal requirements.</div></div>
+    <div class="diff-item"><div class="diff-title">Google Workspace + Slack integration on day one</div><div class="diff-text">SSO provisioning and Slack notifications triggered automatically as part of the onboarding flow — no IT ticket required.</div></div>
+  </div>
+</div>
+
+<!-- ── PERFORMANCE ── -->
+<div class="detail-box hidden" id="detail-perf">
+  <div class="detail-title">Performance & salary reviews — building what PeopleForce never had</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('perf','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('perf','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('perf','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('perf','diff')">Why HiBob</button>
+  </div>
+  <div id="perf-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>No salary review module exists in PeopleForce today. Goal-setting has low adoption — employees avoid it. Compensation decisions are made outside the system entirely. This is a capability SharksCode is building from scratch.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">Total employees</span><input type="number" id="pf-emp" value="900" class="input-prefilled" oninput="calcPF()"></div>
+      <div class="input-group"><span class="input-label">Review cycles per year</span><input type="number" id="pf-cycles" value="2" oninput="calcPF()"></div>
+      <div class="input-group"><span class="input-label">HR hourly cost ($)</span><input type="number" id="pf-rate" value="20" oninput="calcPF()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="pf-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Hours saved per cycle</div><div class="result-val" id="pf-h">–</div><div class="result-unit">hours/cycle</div></div>
+      <div class="result-card highlight"><div class="result-label">Dollar value per year</div><div class="result-val" id="pf-m">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card"><div class="result-label">Salary review capability</div><div class="result-val">0 → Full</div><div class="result-unit">vs. no module today</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"Before Bob, the annual salary review was one to two months of complete nightmare. With Bob you automate the entire hierarchy — an email goes to every manager with a timeline."</div><div class="quote-source">— HiBob customer</div></div>
+  </div>
+  <div id="perf-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — manual review time per employee</div><div class="stat-block-val">10–15 min</div><div class="stat-block-sub">per employee per cycle: collecting data, formatting, chasing managers, recording ratings. At 900 employees that's 150–225 hours per cycle — before any analysis</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — salary review</div><div class="stat-block-val">Missing</div><div class="stat-block-sub">PeopleForce has no salary review module. Compensation decisions for 900 employees are made outside the system — no data trail, no consistency</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — time saved per review cycle</div><div class="stat-block-val">10–15 min</div><div class="stat-block-sub">per employee per cycle recovered, per Valoir's ROI study. For 900 employees across 2 cycles: up to 450 hours/year saved</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — performance culture</div><div class="stat-block-val">Built in</div><div class="stat-block-sub">intuitive goal-setting, 360° reviews, and salary reviews all connected — employees adopt it naturally because it's consumer-grade UX</div></div>
+    </div>
+  </div>
+  <div id="perf-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>No salary review module in PeopleForce. Goal-setting has low adoption. Compensation decisions happen outside the system. SharksCode wants to build a real performance culture — this is a new capability, not a migration.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>Today when you do a salary review — where does that data live, and how do you make sure every manager's decision is consistent and documented?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>For 900 employees running 2 review cycles a year, companies your size spend <strong id="pf-script-h">–</strong> hours on review admin alone — worth <strong id="pf-script-m">–</strong>. That's just the coordination cost, before accounting for the strategic value of having real performance data.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>Bob's performance module connects goal-setting, 360° reviews, and salary cycles in one flow. The UX is intuitive enough that adoption happens naturally — managers actually use it. And because compensation is connected to performance data, every decision has a data trail.</div>
+  </div>
+  <div id="perf-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">Goal-setting employees actually use</div><div class="diff-text">Consumer-grade UX drives adoption without training. Goals connect to reviews, reviews connect to compensation — one seamless flow.</div><div class="vs-row"><span class="vs-tag">PeopleForce: low adoption, avoided by employees</span></div></div>
+    <div class="diff-item"><div class="diff-title">Salary reviews natively connected to performance</div><div class="diff-text">Compensation cycle — salary, bonus, equity — is built into Bob and linked directly to performance outcomes. No external tools or spreadsheets.</div></div>
+    <div class="diff-item"><div class="diff-title">Automated review reminders across 7 hierarchy levels</div><div class="diff-text">Bob sends automated emails to each manager in the right order — respecting SharksCode's matrix structure. HR doesn't have to chase anyone.</div></div>
+  </div>
+</div>
+
+<!-- ── PAYROLL ── -->
+<div class="detail-box hidden" id="detail-payroll">
+  <div class="detail-title">Payroll reconciliation — eliminating the UA + CZ Excel nightmare</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('payroll','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('payroll','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('payroll','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('payroll','diff')">Why HiBob</button>
+  </div>
+  <div id="payroll-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>Two payroll providers (UA + CZ), reconciled manually in Excel. No integration with PeopleForce. High error risk, no audit trail. Plan: integrate via Multiplier (HiBob partner) for both entities.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">Hours/month on payroll reconciliation</span><input type="number" id="py-hrs" value="20" oninput="calcPY()"></div>
+      <div class="input-group"><span class="input-label">HR/finance hourly cost ($)</span><input type="number" id="py-rate" value="25" oninput="calcPY()"></div>
+      <div class="input-group"><span class="input-label">Payroll errors fixed per month (avg)</span><input type="number" id="py-errors" value="5" oninput="calcPY()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="py-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Hours saved per year</div><div class="result-val" id="py-h">–</div><div class="result-unit">hours/year</div></div>
+      <div class="result-card highlight"><div class="result-label">Dollar value</div><div class="result-val" id="py-m">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card"><div class="result-label">Error risk reduction</div><div class="result-val">~90%</div><div class="result-unit">vs. manual Excel</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"There's been a significant increase in our accuracy in payroll reporting, and it's faster. We used to use multiple spreadsheets — now we can pull reports right out of HiBob."</div><div class="quote-source">— HiBob customer</div></div>
+  </div>
+  <div id="payroll-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — multi-entity payroll reconciliation</div><div class="stat-block-val">Manual</div><div class="stat-block-sub">Two providers (UA + CZ), no integration, reconciled in Excel every month. Each cycle carries error risk with no automated validation</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — error & compliance risk</div><div class="stat-block-val">High</div><div class="stat-block-sub">Manual payroll reconciliation across two jurisdictions with different regulations creates compounding risk every pay cycle</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob + Multiplier — reconciliation</div><div class="stat-block-val">Automated</div><div class="stat-block-sub">Two-way sync between Bob and both payroll providers via Multiplier. One integration, automated reconciliation, no Excel in the loop</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — payroll accuracy</div><div class="stat-block-val">~90%</div><div class="stat-block-sub">reduction in payroll errors reported by HiBob customers moving from manual multi-system reconciliation to the Bob Payroll Hub</div></div>
+    </div>
+  </div>
+  <div id="payroll-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>Two payroll providers, no integration with PeopleForce, reconciled manually in Excel. Every pay cycle is a risk event. The plan is already to use Multiplier — this is about quantifying what that solves.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>When a salary changes in PeopleForce today — how does that update reach both your UA and CZ payroll providers? How long does it take, and who checks that it's correct?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>At <strong id="py-script-h">–</strong> hours/month on manual reconciliation, that's <strong id="py-script-m">–</strong>/year — before accounting for the cost of errors, corrections, and the compliance risk of operating across two jurisdictions without an audit trail.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>Bob's Payroll Hub centralizes all payroll data. Via Multiplier, both UA and CZ providers sync automatically — no Excel, no manual reconciliation, full audit trail. A salary change in Bob flows through automatically.</div>
+  </div>
+  <div id="payroll-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">Bob Payroll Hub — centralized payroll dashboard</div><div class="diff-text">All payroll data in one place. Sync with UA and CZ providers via Multiplier — two-way, automated, with validation at each step.</div><div class="vs-row"><span class="vs-tag">PeopleForce: no integration</span><span class="vs-tag">Excel reconciliation: high risk</span></div></div>
+    <div class="diff-item"><div class="diff-title">Multiplier partnership — UA + CZ covered today</div><div class="diff-text">HiBob's native partnership with Multiplier means both your payroll providers are already in scope. No custom integration required.</div></div>
+    <div class="diff-item"><div class="diff-title">Full audit trail for both entities</div><div class="diff-text">Every salary change, approval, and payroll sync is logged — ready for any audit, legal review, or regulatory inquiry in UA or CZ.</div></div>
+  </div>
+</div>
+
+<!-- ── TECH ── -->
+<div class="detail-box hidden" id="detail-tech">
+  <div class="detail-title">Technology costs — what you stop paying when you leave PeopleForce</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('tech','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('tech','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('tech','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('tech','diff')">Why HiBob</button>
+  </div>
+  <div id="tech-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>Currently on PeopleForce (monthly contract — can exit now). Separate LMS (Confluence + paid Ukrainian LMS). Analytics via manual export to Power BI. Switching to HiBob consolidates all of this.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">Current PeopleForce cost ($/yr)</span><input type="number" id="tc-pf" value="54000" oninput="calcTC()"></div>
+      <div class="input-group"><span class="input-label">LMS & other HR tools cost ($/yr)</span><input type="number" id="tc-lms" value="12000" oninput="calcTC()"></div>
+      <div class="input-group"><span class="input-label">IT support hours/month for HR systems</span><input type="number" id="tc-it" value="15" oninput="calcTC()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="tc-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Tools cost saved</div><div class="result-val" id="tc-tools">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card highlight"><div class="result-label">IT support cost saved</div><div class="result-val" id="tc-it-save">–</div><div class="result-unit">$/year</div></div>
+      <div class="result-card highlight"><div class="result-label">Total cost reduction</div><div class="result-val" id="tc-total">–</div><div class="result-unit">$/year</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"With other applications, anytime you want to make big changes you need coders or outside consultants. With Bob, changing an onboarding process is something we can do ourselves — basic maintenance is an HR task, not an IT one."</div><div class="quote-source">— HiBob customer</div></div>
+  </div>
+  <div id="tech-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — tool sprawl cost</div><div class="stat-block-val">3+ tools</div><div class="stat-block-sub">PeopleForce + LMS + Power BI setup + manual exports. Each tool has its own cost, maintenance, and integration overhead</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — IT support dependency</div><div class="stat-block-val">High</div><div class="stat-block-sub">Every system change in PeopleForce requires IT involvement. HR can't self-serve configuration — creating a permanent bottleneck</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — platform consolidation</div><div class="stat-block-val">1 platform</div><div class="stat-block-sub">Core HR, ATS, performance, L&D, analytics, and payroll hub all native. Eliminates the need for separate LMS and Power BI manual workflow</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — IT support reduction</div><div class="stat-block-val">30–40%</div><div class="stat-block-sub">less spent on IT support for HR systems per Valoir's study. HR admins configure and change the system themselves — no ticket required</div></div>
+    </div>
+  </div>
+  <div id="tech-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>PeopleForce on monthly contract — no lock-in. Separate LMS and Power BI workaround. The switch to HiBob is already decided in principle — this is about quantifying what consolidation saves.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>Across all the HR tools you're running today — PeopleForce, the LMS, your Power BI setup — what's the combined annual cost? And how much IT time goes into keeping all of that connected?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>Based on your profile, we estimate <strong id="tc-script-total">–</strong>/year in combined tool and IT support costs that HiBob consolidates or eliminates. That's before accounting for the productivity gains from having everything in one system.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>Bob replaces PeopleForce, your LMS, and the manual Power BI workflow in one platform. HR configures everything themselves — no IT dependency for routine changes. You also get native analytics without the export overhead.</div>
+  </div>
+  <div id="tech-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">One platform — Core HR, ATS, L&D, analytics, payroll</div><div class="diff-text">Everything PeopleForce + your LMS + Power BI workaround does today, replaced by one integrated platform. No integration overhead, no reconciliation.</div><div class="vs-row"><span class="vs-tag">PeopleForce: weak analytics</span><span class="vs-tag">LMS: separate tool, separate cost</span></div></div>
+    <div class="diff-item"><div class="diff-title">HR self-configures — no IT ticket required</div><div class="diff-text">Drag-and-drop workflow builder. Any process change, new field, or automation — HR does it independently in minutes.</div></div>
+    <div class="diff-item"><div class="diff-title">150+ native integrations including everything SharksCode uses</div><div class="diff-text">Google Workspace (SSO), Slack, Jira, BI systems — all native. Plus open API for BAS payroll data and any custom integration.</div></div>
+  </div>
+</div>
+
+<!-- ── SCALE ── -->
+<div class="detail-box hidden" id="detail-scale">
+  <div class="detail-title">Scaling to 2,000+ — building the infrastructure now</div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="setTab('scale','calc')">ROI calculator</button>
+    <button class="tab-btn" onclick="setTab('scale','bench')">Industry benchmark</button>
+    <button class="tab-btn" onclick="setTab('scale','script')">Talk track</button>
+    <button class="tab-btn" onclick="setTab('scale','diff')">Why HiBob</button>
+  </div>
+  <div id="scale-calc">
+    <div class="context-box"><div class="context-label">What we know about SharksCode</div>900 employees today. Target: 2,000+ within 2 years. Up to 50 new hires/month. Expanding beyond UA + CZ into new international markets. Matrix structure with up to 7 levels. PeopleForce cannot support this trajectory.</div>
+    <div class="inputs-row">
+      <div class="input-group"><span class="input-label">Employees in 2 years</span><input type="number" id="sc-emp" value="2000" class="input-prefilled" oninput="calcSC()"></div>
+      <div class="input-group"><span class="input-label">New countries in 2 years</span><input type="number" id="sc-countries" value="3" oninput="calcSC()"></div>
+      <div class="input-group"><span class="input-label">Avg cost to set up HR in a new country ($)</span><input type="number" id="sc-setup" value="15000" oninput="calcSC()"></div>
+    </div>
+    <div class="bench-box"><div class="bench-label">Based on your profile</div><div class="bench-text" id="sc-bench">Loading...</div></div>
+    <div class="results-grid">
+      <div class="result-card highlight"><div class="result-label">Scale factor</div><div class="result-val">900 → <span id="sc-target">2,000</span></div><div class="result-unit">employees in 2 years</div></div>
+      <div class="result-card highlight"><div class="result-label">Setup cost avoided</div><div class="result-val" id="sc-saved">–</div><div class="result-unit">$ saved on new entities</div></div>
+      <div class="result-card"><div class="result-label">Entities supported natively</div><div class="result-val">Unlimited</div><div class="result-unit">no extra configuration</div></div>
+    </div>
+    <div class="quote-box"><div class="quote-text">"We were growing 40 percent year on year. We needed something that would be more agile and allow us to go into new markets — and have a drag and drop approach to be more customizable as we grow."</div><div class="quote-source">— HiBob customer, high-growth profile</div></div>
+  </div>
+  <div id="scale-bench" style="display:none">
+    <div class="stat-row">
+      <div class="stat-block"><div class="stat-block-label">Today — scalability of PeopleForce</div><div class="stat-block-val">Limited</div><div class="stat-block-sub">PeopleForce cannot support the pace and complexity of SharksCode's growth. Multi-entity time-off policy is impossible to build. New country entry requires manual setup</div></div>
+      <div class="stat-block"><div class="stat-block-label">Today — Ukrainian UI availability</div><div class="stat-block-val">Missing</div><div class="stat-block-sub">Your team is forced to work in a second language under daily pressure — reducing adoption and increasing the risk of data entry errors</div></div>
+    </div>
+    <hr class="divider">
+    <div class="stat-row">
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — built for global growth</div><div class="stat-block-val">Unlimited</div><div class="stat-block-sub">Multi-entity, multi-country, multi-language. New entities added without reconfiguration. Bob has supported companies scaling from 200 to 5,000+</div></div>
+      <div class="stat-block pos"><div class="stat-block-label">With HiBob — Ukrainian UI</div><div class="stat-block-val">Day 1</div><div class="stat-block-sub">Fully available from day one — your team works in the language they think in. Drives adoption, reduces errors, supports culture</div></div>
+    </div>
+  </div>
+  <div id="scale-script" style="display:none">
+    <div class="script-box"><div class="script-label">Their situation (already known)</div>900 → 2,000+ in 2 years. New international markets. Matrix structure. PeopleForce is already a blocker today — in 12 months it would be a crisis. The infrastructure decision made now defines the next 3 years.</div>
+    <div class="script-box"><div class="script-label">The question to ask</div>When you open a new market or add a new entity — what does that look like in your current HR system? How long does it take to get the new entity operational in PeopleForce?</div>
+    <div class="script-box"><div class="script-label">The benchmark bridge</div>High-growth companies expanding into <span id="sc-script-c">3</span> new countries typically spend $10,000–$20,000 per country setting up HR infrastructure in legacy systems. With Bob, new entities are live in days — not months — because the platform is built for exactly this scenario.</div>
+    <div class="script-box"><div class="script-label">Bridge to HiBob</div>Bob is the platform SharksCode needs at 2,000 employees — not just at 900. Multi-entity, multi-country, multi-language from day one. Ukrainian UI available immediately. Time-off policies per entity built in. The work you do in the next 3 months is the foundation for the next 3 years.</div>
+  </div>
+  <div id="scale-diff" style="display:none">
+    <div class="diff-item"><div class="diff-title">Multi-entity support — unlimited entities, one platform</div><div class="diff-text">New entity = a configuration, not a project. Add UA, CZ, and every new market to one Bob instance. No separate installations, no data silos.</div><div class="vs-row"><span class="vs-tag">PeopleForce: cannot support this trajectory</span></div></div>
+    <div class="diff-item"><div class="diff-title">Ukrainian UI — fully available from day one</div><div class="diff-text">Your entire team works in Ukrainian. Drives adoption, reduces errors, supports the culture SharksCode is building. Not a roadmap item — available now.</div></div>
+    <div class="diff-item"><div class="diff-title">Per-country time-off policies and local compliance</div><div class="diff-text">Bob builds the global policy once and applies the right rules per entity automatically. UA and CZ handled correctly today — every new market handled correctly tomorrow.</div></div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-card" id="summary">
+  <div class="summary-title">📊 Total estimated ROI for SharksCode</div>
+  <div class="summary-grid">
+    <div class="summary-item"><div class="summary-item-val" id="sum-hours">–</div><div class="summary-item-label">HR hours recovered per year</div></div>
+    <div class="summary-item"><div class="summary-item-val" id="sum-money">–</div><div class="summary-item-label">Estimated dollar value / year</div></div>
+    <div class="summary-item"><div class="summary-item-val" id="sum-payroll">–</div><div class="summary-item-label">Payroll reconciliation saved / year</div></div>
+    <div class="summary-item"><div class="summary-item-val" id="sum-tools">–</div><div class="summary-item-label">Tool consolidation savings / year</div></div>
+  </div>
+  <div class="summary-footer">Based on Valoir's independent ROI study of HiBob customers · Numbers update as you adjust inputs above · April 2026 · Confidential</div>
+</div>
+
+</div>
+
+<div class="footer">
+  SharksCode × HiBob · ROI Calculator · April 2026 · Confidential<br>
+  Based on Valoir's independent ROI study of HiBob customers and SharksCode discovery data
+</div>
+
+<script>
+var currentPain = 'analytics';
+var tabs = {};
+
+function selectPain(p) {
+  document.getElementById('card-' + currentPain).classList.remove('active');
+  document.getElementById('detail-' + currentPain).classList.add('hidden');
+  currentPain = p;
+  document.getElementById('card-' + p).classList.add('active');
+  document.getElementById('detail-' + p).classList.remove('hidden');
+  if (!tabs[p]) tabs[p] = 'calc';
+  showTab(p, tabs[p]);
+  triggerCalc(p);
+}
+
+function setTab(p, t) { tabs[p] = t; showTab(p, t); }
+
+function showTab(p, t) {
+  ['calc','bench','script','diff'].forEach(function(id) {
+    var el = document.getElementById(p + '-' + id);
+    if (el) el.style.display = (id === t) ? '' : 'none';
+  });
+  var btns = document.querySelectorAll('#detail-' + p + ' .tab-btn');
+  btns.forEach(function(b, i) {
+    b.classList.toggle('active', ['calc','bench','script','diff'][i] === t);
+  });
+}
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function fmtN(n) { return Math.round(n).toLocaleString(); }
+
+function triggerCalc(p) {
+  if (p === 'analytics') calcAN();
+  else if (p === 'onboarding') calcOB();
+  else if (p === 'perf') calcPF();
+  else if (p === 'payroll') calcPY();
+  else if (p === 'tech') calcTC();
+  else if (p === 'scale') calcSC();
+  updateSummary();
+}
+
+var totals = { an_h: 0, an_m: 0, ob_h: 0, ob_m: 0, pf_h: 0, pf_m: 0, py_h: 0, py_m: 0, tc_tools: 0, tc_it: 0 };
+
+function calcAN() {
+  var team = +document.getElementById('an-team').value || 8;
+  var hrs = +document.getElementById('an-hours').value || 10;
+  var sal = +document.getElementById('an-salary').value || 40000;
+  var savedH = Math.round(hrs * 52 * 0.75);
+  var savedM = Math.round((sal / 2000) * savedH);
+  document.getElementById('an-h').textContent = fmtN(savedH);
+  document.getElementById('an-m').textContent = fmt(savedM);
+  document.getElementById('an-bench').textContent = 'Your HR team of ' + team + ' currently spends ~' + hrs + ' hours/week on manual exports and reporting. That\'s ' + fmtN(hrs * 52) + ' hours/year. With Bob\'s native dashboards, we estimate ~75% of that is eliminated — saving ' + fmtN(savedH) + ' hours worth ' + fmt(savedM) + '/year.';
+  var sh = document.getElementById('an-script-h'); if (sh) sh.textContent = fmtN(savedH) + ' hours';
+  var sm = document.getElementById('an-script-m'); if (sm) sm.textContent = fmt(savedM);
+  totals.an_h = savedH; totals.an_m = savedM;
+  updateSummary();
+}
+
+function calcOB() {
+  var hires = +document.getElementById('ob-hires').value || 50;
+  var hrs = +document.getElementById('ob-hrs').value || 5;
+  var rate = +document.getElementById('ob-rate').value || 20;
+  var savePer = Math.min(hrs * 0.6, 4);
+  var totalSaved = Math.round(savePer * hires * 12);
+  var money = Math.round(totalSaved * rate);
+  document.getElementById('ob-sh').textContent = fmtN(totalSaved);
+  document.getElementById('ob-sm').textContent = fmt(money);
+  document.getElementById('ob-sp').textContent = savePer.toFixed(1);
+  document.getElementById('ob-bench').textContent = 'At ' + hires + ' hires/month (' + (hires*12) + '/year): manual onboarding takes ' + hrs + ' HR hours per hire today. Valoir\'s study shows Bob saves 2–4 hours per hire (~' + savePer.toFixed(1) + ' hrs in your case). That\'s ' + fmtN(totalSaved) + ' hours = ' + fmt(money) + '/year recovered.';
+  var sh = document.getElementById('ob-script-h'); if (sh) sh.textContent = fmtN(totalSaved) + ' hours';
+  var sm = document.getElementById('ob-script-m'); if (sm) sm.textContent = fmt(money);
+  totals.ob_h = totalSaved; totals.ob_m = money;
+  updateSummary();
+}
+
+function calcPF() {
+  var emp = +document.getElementById('pf-emp').value || 900;
+  var cycles = +document.getElementById('pf-cycles').value || 2;
+  var rate = +document.getElementById('pf-rate').value || 20;
+  var hoursPerCycle = Math.round(emp * 12 / 60);
+  var totalH = hoursPerCycle * cycles;
+  var money = Math.round(totalH * rate);
+  document.getElementById('pf-h').textContent = fmtN(hoursPerCycle);
+  document.getElementById('pf-m').textContent = fmt(money);
+  document.getElementById('pf-bench').textContent = 'For ' + emp + ' employees across ' + cycles + ' review cycles: Valoir found HR saves 10–15 min per employee per cycle. For SharksCode that\'s ~' + fmtN(hoursPerCycle) + ' hrs per cycle = ' + fmtN(totalH) + ' hrs/year worth ' + fmt(money) + '. Plus: you\'re building salary review capability that doesn\'t exist in PeopleForce at all.';
+  var sh = document.getElementById('pf-script-h'); if (sh) sh.textContent = fmtN(totalH) + ' hours';
+  var sm = document.getElementById('pf-script-m'); if (sm) sm.textContent = fmt(money);
+  totals.pf_h = totalH; totals.pf_m = money;
+  updateSummary();
+}
+
+function calcPY() {
+  var hrs = +document.getElementById('py-hrs').value || 20;
+  var rate = +document.getElementById('py-rate').value || 25;
+  var errors = +document.getElementById('py-errors').value || 5;
+  var savedH = Math.round(hrs * 12 * 0.8);
+  var money = Math.round(savedH * rate + errors * 12 * 50);
+  document.getElementById('py-h').textContent = fmtN(savedH);
+  document.getElementById('py-m').textContent = fmt(money);
+  document.getElementById('py-bench').textContent = 'At ' + hrs + ' hours/month on manual UA+CZ reconciliation: automating via Bob + Multiplier eliminates ~80% of that effort. That\'s ' + fmtN(savedH) + ' hours + error correction savings = ' + fmt(money) + '/year. Plus: full audit trail for both entities replaces your current compliance gap.';
+  var sh = document.getElementById('py-script-h'); if (sh) sh.textContent = hrs + ' hours/month';
+  var sm = document.getElementById('py-script-m'); if (sm) sm.textContent = fmt(money);
+  totals.py_h = savedH; totals.py_m = money;
+  updateSummary();
+}
+
+function calcTC() {
+  var pf = +document.getElementById('tc-pf').value || 54000;
+  var lms = +document.getElementById('tc-lms').value || 12000;
+  var it = +document.getElementById('tc-it').value || 15;
+  var toolsSaved = Math.round(lms * 0.9);
+  var itSaved = Math.round(it * 12 * 30 * 0.35);
+  var total = toolsSaved + itSaved;
+  document.getElementById('tc-tools').textContent = fmt(toolsSaved);
+  document.getElementById('tc-it-save').textContent = fmt(itSaved);
+  document.getElementById('tc-total').textContent = fmt(total);
+  document.getElementById('tc-bench').textContent = 'By replacing your LMS with Bob\'s native L&D (~' + fmt(toolsSaved) + ' saved) and reducing IT support by 30–40% (~' + fmt(itSaved) + ' saved), total tool consolidation saves ' + fmt(total) + '/year. Note: PeopleForce cost (' + fmt(pf) + '/yr) is replaced by Bob — the delta depends on your HiBob pricing.';
+  var st = document.getElementById('tc-script-total'); if (st) st.textContent = fmt(total);
+  totals.tc_tools = toolsSaved; totals.tc_it = itSaved;
+  updateSummary();
+}
+
+function calcSC() {
+  var emp = +document.getElementById('sc-emp').value || 2000;
+  var countries = +document.getElementById('sc-countries').value || 3;
+  var setup = +document.getElementById('sc-setup').value || 15000;
+  var saved = Math.round(countries * setup * 0.6);
+  document.getElementById('sc-target').textContent = emp.toLocaleString();
+  document.getElementById('sc-saved').textContent = fmt(saved);
+  document.getElementById('sc-bench').textContent = 'Scaling to ' + emp.toLocaleString() + ' employees across ' + countries + ' new countries: Bob\'s native multi-entity support reduces country setup cost by ~60% vs. legacy systems. Estimated ' + fmt(saved) + ' saved on new entity setup over 2 years — plus the speed advantage of being operational in days, not months.';
+  var sc = document.getElementById('sc-script-c'); if (sc) sc.textContent = countries;
+}
+
+function updateSummary() {
+  var totalH = totals.an_h + totals.ob_h + totals.pf_h + totals.py_h;
+  var totalM = totals.an_m + totals.ob_m + totals.pf_m + totals.py_m;
+  document.getElementById('sum-hours').textContent = fmtN(totalH);
+  document.getElementById('sum-money').textContent = fmt(totalM);
+  document.getElementById('sum-payroll').textContent = fmt(totals.py_m);
+  document.getElementById('sum-tools').textContent = fmt(totals.tc_tools + totals.tc_it);
+}
+
+window.addEventListener('load', function() {
+  tabs['analytics'] = 'calc';
+  calcAN(); calcOB(); calcPF(); calcPY(); calcTC(); calcSC();
+  updateSummary();
+});
+</script>
+</body>
+</html>
